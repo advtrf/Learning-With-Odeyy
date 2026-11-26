@@ -471,6 +471,72 @@
   .rule-badge.no{background:var(--rust);}
   .rule-badge.partial{background:var(--brass);}
   .rule-badge.allowed{background:var(--indigo);}
+  /* ---------- Pencarian materi (search bar) ---------- */
+  .search-wrap{
+    position:relative;z-index:20;
+    max-width:640px;margin:26px auto 0;padding:0 24px;
+  }
+  .search-field{
+    display:flex;align-items:center;gap:10px;
+    background:var(--vellum);
+    border:1px solid var(--hairline);border-radius:99px;
+    padding:0 8px 0 16px;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .search-field:focus-within{border-color:var(--herbarium);box-shadow:0 0 0 3px rgba(75,93,58,0.15);}
+  .search-field svg{width:18px;height:18px;flex-shrink:0;stroke:var(--brass);fill:none;stroke-width:1.6;stroke-linecap:round;}
+  .search-field input{
+    flex:1;min-width:0;border:none;outline:none;background:transparent;
+    font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);
+    padding:12px 0;
+  }
+  .search-field input::placeholder{color:var(--ink-soft);font-style:italic;opacity:.8;}
+  .search-clear{
+    border:none;background:none;cursor:pointer;color:var(--ink-soft);
+    width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;flex-shrink:0;
+  }
+  .search-clear:hover{color:var(--rust);}
+  .search-clear[hidden]{display:none;}
+
+  .sr-panel{
+    position:absolute;left:24px;right:24px;top:calc(100% + 6px);
+    background:var(--bg);
+    border:1px solid var(--hairline);border-radius:6px;
+    box-shadow:0 12px 32px rgba(42,36,25,0.22);
+    max-height:min(52vh, 420px);overflow-y:auto;
+  }
+  .sr-panel[hidden]{display:none;}
+  .sr-status{
+    padding:10px 16px;font-size:12.5px;font-style:italic;color:var(--ink-soft);
+    border-bottom:1px solid var(--hairline);background:var(--vellum);
+  }
+  .sr-list{list-style:none;margin:0;padding:0;}
+  .sr-item{
+    padding:10px 16px;cursor:pointer;
+    border-bottom:1px solid var(--hairline);
+    display:flex;flex-direction:column;gap:3px;
+  }
+  .sr-item:last-child{border-bottom:none;}
+  .sr-item:hover,.sr-item.active{background:var(--vellum);}
+  .sr-item.active{box-shadow:inset 3px 0 0 var(--brass);}
+  .sr-meta{
+    font-family:'Fraunces', serif;font-variant:small-caps;letter-spacing:.04em;
+    font-size:12.5px;color:var(--herbarium);
+  }
+  .sr-text{font-size:14.5px;line-height:1.55;color:var(--ink);}
+  .sr-empty{padding:16px;font-size:14px;font-style:italic;color:var(--ink-soft);}
+  .sr-text mark, mark.search-hit{
+    background:rgba(169,128,76,0.40);color:inherit;border-radius:2px;padding:0 1px;
+  }
+  .search-flash{border-radius:3px;animation:searchFlash 2.6s ease;}
+  @keyframes searchFlash{
+    0%,55%{background-color:rgba(169,128,76,0.28);box-shadow:0 0 0 4px rgba(169,128,76,0.28);}
+    100%{background-color:transparent;box-shadow:0 0 0 4px transparent;}
+  }
+  @media(max-width:600px){
+    .search-wrap{padding:0 14px;}
+    .sr-panel{left:14px;right:14px;}
+  }
 </style>
 </head>
 <body>
@@ -501,6 +567,18 @@
       </svg>
     </h1>
     <p>pilih buku di rak untuk mulai membaca</p>
+  </div>
+
+  <!-- Pencarian materi -->
+  <div class="search-wrap" id="searchWrap">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>
+      <input type="search" id="searchInput" autocomplete="off" spellcheck="false"
+             placeholder="Cari kata di semua buku… mis. mangrove, plasma nutfah, Wallace"
+             aria-label="Cari kata di semua buku" role="combobox" aria-expanded="false" aria-controls="searchPanel">
+      <button type="button" class="search-clear" id="searchClear" aria-label="Hapus pencarian" hidden>&times;</button>
+    </div>
+    <div class="sr-panel" id="searchPanel" hidden></div>
   </div>
 
   <div class="room">
@@ -1599,6 +1677,330 @@
       statusEl.textContent = 'berkas belum ada';
       currentSrc = null;
     });
+  </script>
+
+  <script>
+  // ---------- Pencarian materi ----------
+  (function(){
+    var wrap = document.getElementById('searchWrap');
+    var input = document.getElementById('searchInput');
+    var panel = document.getElementById('searchPanel');
+    var clearBtn = document.getElementById('searchClear');
+    if(!wrap || !input || !panel) return;
+
+    var MAX_RESULTS = 40;
+    var index = [];
+    var results = [];
+    var activeIdx = -1;
+    var lastToks = [];
+    var debounceT = null, clearT = null;
+
+    // Huruf kecil + tanpa aksen, panjang string dijaga sama (agar posisi sorotan akurat)
+    function norm(s){
+      var out = '';
+      for(var i = 0; i < s.length; i++){
+        var c = s.charAt(i);
+        var d = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        if(d.length !== 1){ d = c.toLowerCase(); if(d.length !== 1) d = c; }
+        out += d;
+      }
+      return out;
+    }
+
+    // Pecah teks jadi kalimat (mengembalikan [mulai, akhir] pada teks asli)
+    function splitSentences(raw){
+      var re = /([.!?]["\u201d)]*)\s+(?=[A-Z\u201c"(0-9])/g;
+      var parts = [], start = 0, m;
+      while((m = re.exec(raw)) !== null){
+        parts.push([start, m.index + m[1].length]);
+        start = m.index + m[0].length;
+      }
+      parts.push([start, raw.length]);
+      return parts;
+    }
+
+    function buildIndex(){
+      var order = 0;
+      document.querySelectorAll('.modal-overlay[id^="modalBook"]').forEach(function(modal){
+        var body = modal.querySelector('.modal-body');
+        if(!body) return;
+        var h2 = modal.querySelector('.modal-head h2');
+        var book = h2 ? h2.textContent.trim() : '';
+        var section = '';
+        body.querySelectorAll('h3, h4, p, li, td, figcaption').forEach(function(el){
+          if(el.closest('.example-grid') || el.classList.contains('hint')) return;
+          var tag = el.tagName;
+          if(tag === 'H3') section = el.textContent.trim();
+          var raw = el.textContent;
+          var parts = (tag === 'P' || tag === 'LI') ? splitSentences(raw) : [[0, raw.length]];
+          parts.forEach(function(p){
+            var s = p[0], e = p[1];
+            while(s < e && /\s/.test(raw.charAt(s))) s++;
+            while(e > s && /\s/.test(raw.charAt(e - 1))) e--;
+            if(e - s < 2) return;
+            var text = raw.slice(s, e).replace(/\s+/g, ' ');
+            index.push({
+              modal: modal.id, book: book, section: section, el: el,
+              start: s, end: e, text: text, n: norm(text),
+              heading: (tag === 'H3' || tag === 'H4'), order: order++
+            });
+          });
+        });
+      });
+    }
+
+    function tokenize(q){
+      var seen = {}, out = [];
+      norm(q).split(/\s+/).forEach(function(t){
+        if(t && !seen[t]){ seen[t] = 1; out.push(t); }
+      });
+      return out;
+    }
+
+    // Posisi kemunculan semua kata (digabung bila tumpang tindih)
+    function ranges(n, toks){
+      var r = [];
+      toks.forEach(function(t){
+        var from = 0, i;
+        while((i = n.indexOf(t, from)) !== -1){ r.push([i, i + t.length]); from = i + t.length; }
+      });
+      r.sort(function(a, b){ return a[0] - b[0]; });
+      var merged = [];
+      r.forEach(function(x){
+        var last = merged[merged.length - 1];
+        if(last && x[0] <= last[1]) last[1] = Math.max(last[1], x[1]);
+        else merged.push([x[0], x[1]]);
+      });
+      return merged;
+    }
+
+    function search(q){
+      var toks = tokenize(q);
+      var phrase = toks.join(' ');
+      var all = [], some = [];
+      index.forEach(function(en){
+        var count = 0, bonus = 0;
+        toks.forEach(function(t){
+          var i = en.n.indexOf(t);
+          if(i !== -1){
+            count++;
+            if(i === 0 || !/[a-z0-9]/.test(en.n.charAt(i - 1))) bonus++;
+          }
+        });
+        if(!count) return;
+        var score = bonus + (en.heading ? 4 : 0) - en.text.length / 1000;
+        if(toks.length > 1 && en.n.indexOf(phrase) !== -1) score += 6;
+        var item = {en: en, score: score + count * 3};
+        if(count === toks.length) all.push(item); else some.push(item);
+      });
+      function byScore(a, b){ return b.score - a.score || a.en.order - b.en.order; }
+      all.sort(byScore); some.sort(byScore);
+      if(all.length) return {list: all, partial: false, toks: toks};
+      return {list: some, partial: true, toks: toks};
+    }
+
+    function appendHighlighted(parent, text, n, toks){
+      var rs = ranges(n, toks);
+      var from = 0, to = text.length;
+      if(text.length > 170){
+        var first = rs.length ? rs[0][0] : 0;
+        from = Math.max(0, first - 60);
+        to = Math.min(text.length, from + 170);
+        if(to - from < 170) from = Math.max(0, to - 170);
+      }
+      if(from > 0) parent.appendChild(document.createTextNode('\u2026'));
+      var pos = from;
+      rs.forEach(function(r){
+        var a = Math.max(r[0], from), b = Math.min(r[1], to);
+        if(b <= a) return;
+        if(a > pos) parent.appendChild(document.createTextNode(text.slice(pos, a)));
+        var mk = document.createElement('mark');
+        mk.textContent = text.slice(a, b);
+        parent.appendChild(mk);
+        pos = b;
+      });
+      if(pos < to) parent.appendChild(document.createTextNode(text.slice(pos, to)));
+      if(to < text.length) parent.appendChild(document.createTextNode('\u2026'));
+    }
+
+    function openPanel(){ panel.hidden = false; input.setAttribute('aria-expanded', 'true'); }
+    function closePanel(){ panel.hidden = true; input.setAttribute('aria-expanded', 'false'); setActive(-1); }
+
+    function setActive(i){
+      var items = panel.querySelectorAll('.sr-item');
+      items.forEach(function(it){ it.classList.remove('active'); it.setAttribute('aria-selected', 'false'); });
+      activeIdx = i;
+      if(i >= 0 && items[i]){
+        items[i].classList.add('active');
+        items[i].setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', items[i].id);
+        var top = items[i].offsetTop, bottom = top + items[i].offsetHeight;
+        if(top < panel.scrollTop + 40) panel.scrollTop = Math.max(0, top - 40);
+        else if(bottom > panel.scrollTop + panel.clientHeight) panel.scrollTop = bottom - panel.clientHeight;
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+    }
+
+    function render(res, rawQuery){
+      panel.innerHTML = '';
+      results = res.list.slice(0, MAX_RESULTS);
+      lastToks = res.toks;
+      if(!results.length){
+        var empty = document.createElement('div');
+        empty.className = 'sr-empty';
+        empty.textContent = 'Tidak ada kalimat yang cocok dengan \u201c' + rawQuery.trim() + '\u201d. Coba kata lain atau ejaan yang lebih singkat.';
+        panel.appendChild(empty);
+        openPanel();
+        return;
+      }
+      var status = document.createElement('div');
+      status.className = 'sr-status';
+      var msg = res.list.length + ' hasil ditemukan';
+      if(res.partial) msg = 'Tidak ada kalimat yang memuat semua kata. Menampilkan yang memuat sebagian kata (' + res.list.length + ' hasil)';
+      if(res.list.length > MAX_RESULTS) msg += ' \u2014 menampilkan ' + MAX_RESULTS + ' teratas, persempit kata kuncinya.';
+      status.textContent = msg;
+      panel.appendChild(status);
+
+      var ul = document.createElement('ul');
+      ul.className = 'sr-list';
+      ul.setAttribute('role', 'listbox');
+      results.forEach(function(r, i){
+        var en = r.en;
+        var li = document.createElement('li');
+        li.className = 'sr-item';
+        li.id = 'sr-item-' + i;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        li.dataset.i = i;
+        var meta = document.createElement('span');
+        meta.className = 'sr-meta';
+        var bm = en.book.match(/^([IVX]+)\.\s*(.*)$/);
+        var label = bm ? 'Buku ' + bm[1] + ' \u00b7 ' + bm[2] : en.book;
+        if(en.section && !(en.heading && en.el.tagName === 'H3')) label += ' \u203a ' + en.section;
+        meta.textContent = label;
+        var txt = document.createElement('span');
+        txt.className = 'sr-text';
+        appendHighlighted(txt, en.text, en.n, res.toks);
+        li.appendChild(meta);
+        li.appendChild(txt);
+        ul.appendChild(li);
+      });
+      panel.appendChild(ul);
+      panel.scrollTop = 0;
+      activeIdx = -1;
+      openPanel();
+    }
+
+    function runSearch(){
+      var q = input.value;
+      clearBtn.hidden = !q;
+      if(q.trim().length < 2){ panel.innerHTML = ''; results = []; closePanel(); return; }
+      render(search(q), q);
+    }
+
+    // ----- Sorotan pada halaman buku -----
+    function clearHits(){
+      clearTimeout(clearT);
+      document.querySelectorAll('mark.search-hit').forEach(function(mk){
+        var p = mk.parentNode;
+        if(!p) return;
+        while(mk.firstChild) p.insertBefore(mk.firstChild, mk);
+        p.removeChild(mk);
+        p.normalize();
+      });
+      document.querySelectorAll('.search-flash').forEach(function(el){ el.classList.remove('search-flash'); });
+    }
+
+    function highlightRange(el, start, end){
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+      var pos = 0, nodes = [], n;
+      while((n = walker.nextNode())){
+        var len = n.nodeValue.length, s = pos, e = pos + len;
+        if(e > start && s < end) nodes.push({n: n, a: Math.max(start, s) - s, b: Math.min(end, e) - s});
+        pos = e;
+        if(pos >= end) break;
+      }
+      nodes.forEach(function(o){
+        var t = o.n;
+        if(o.b < t.nodeValue.length) t.splitText(o.b);
+        var mid = o.a > 0 ? t.splitText(o.a) : t;
+        var mk = document.createElement('mark');
+        mk.className = 'search-hit';
+        mid.parentNode.insertBefore(mk, mid);
+        mk.appendChild(mid);
+      });
+    }
+
+    function goTo(i){
+      var r = results[i];
+      if(!r) return;
+      var en = r.en, el = en.el;
+      closePanel();
+      clearHits();
+      var modal = document.getElementById(en.modal);
+      modal.classList.add('open');
+      try{
+        var seg = norm(el.textContent.slice(en.start, en.end));
+        ranges(seg, lastToks).forEach(function(rg){ highlightRange(el, en.start + rg[0], en.start + rg[1]); });
+      }catch(err){ /* sorotan kata gagal: abaikan, tetap loncat ke lokasi */ }
+      void el.offsetWidth;
+      el.classList.add('search-flash');
+      function scrollTo(){ el.scrollIntoView({block: 'center'}); }
+      requestAnimationFrame(scrollTo);
+      setTimeout(scrollTo, 400); // koreksi bila gambar memuat dan menggeser posisi
+      clearT = setTimeout(clearHits, 8000);
+      input.blur();
+    }
+
+    // ----- Event -----
+    input.addEventListener('input', function(){
+      clearTimeout(debounceT);
+      debounceT = setTimeout(runSearch, 120);
+      clearBtn.hidden = !input.value;
+    });
+    input.addEventListener('focus', function(){
+      if(input.value.trim().length >= 2 && panel.firstChild) openPanel();
+    });
+    input.addEventListener('keydown', function(e){
+      var open = !panel.hidden && results.length;
+      if(e.key === 'ArrowDown'){
+        if(panel.hidden && input.value.trim().length >= 2){ runSearch(); }
+        if(results.length){ e.preventDefault(); setActive(Math.min(activeIdx + 1, results.length - 1)); }
+      } else if(e.key === 'ArrowUp'){
+        if(open){ e.preventDefault(); setActive(Math.max(activeIdx - 1, 0)); }
+      } else if(e.key === 'Enter'){
+        clearTimeout(debounceT);
+        if(panel.hidden || !results.length){ runSearch(); return; }
+        e.preventDefault();
+        goTo(activeIdx >= 0 ? activeIdx : 0);
+      } else if(e.key === 'Escape'){
+        closePanel();
+      }
+    });
+    panel.addEventListener('click', function(e){
+      var it = e.target.closest ? e.target.closest('.sr-item') : null;
+      if(it) goTo(parseInt(it.dataset.i, 10));
+    });
+    panel.addEventListener('mousemove', function(e){
+      var it = e.target.closest ? e.target.closest('.sr-item') : null;
+      if(it){ var i = parseInt(it.dataset.i, 10); if(i !== activeIdx) setActive(i); }
+    });
+    clearBtn.addEventListener('click', function(){
+      input.value = '';
+      panel.innerHTML = '';
+      results = [];
+      clearBtn.hidden = true;
+      closePanel();
+      clearHits();
+      input.focus();
+    });
+    document.addEventListener('click', function(e){
+      if(!wrap.contains(e.target)) closePanel();
+    });
+
+    buildIndex();
+  })();
   </script>
 
 </div>
