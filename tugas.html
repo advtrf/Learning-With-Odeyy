@@ -131,6 +131,74 @@
     body{padding:0;}
     .book{border-radius:0;max-width:100%;min-height:100vh;}
   }
+
+  /* ---------- Box Tugas: folder, detail, checklist ---------- */
+  .hero[hidden]{display:none;}
+  #app{margin-top:6px;}
+  .folder-card{display:block;position:relative;margin-top:32px;padding:20px 22px 18px;background:var(--paper);border:1px solid var(--hairline);border-radius:0 8px 8px 8px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s;}
+  .folder-card::before{content:attr(data-label);position:absolute;top:-23px;left:-1px;padding:3px 14px 2px;background:var(--paper);border:1px solid var(--hairline);border-bottom:none;border-radius:6px 6px 0 0;font-family:'Fraunces',serif;font-size:12px;color:var(--accent);}
+  a.folder-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(44,36,22,.14);}
+  a.folder-card:focus-visible{outline:2px solid var(--brass);outline-offset:3px;}
+  .folder-card.locked{opacity:.7;}
+  .folder-card h3{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin:0 0 6px;}
+  .folder-card p{font-size:13.5px;line-height:1.6;color:var(--ink-soft);margin:0 0 10px;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
+  .chip{font-size:11.5px;padding:3px 10px;border-radius:99px;border:1px solid var(--hairline);background:var(--paper-light);color:var(--ink-soft);}
+  .progress-track{height:8px;border-radius:99px;background:var(--hairline);overflow:hidden;}
+  .progress-fill{height:100%;width:0;background:var(--herbarium);transition:width .25s;}
+  .mini-prog{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-soft);}
+  .mini-prog .progress-track{flex:1;}
+  .back-btn{display:inline-block;margin:22px 0 4px;font-size:13px;font-style:italic;color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--hairline);}
+  .back-btn:hover{color:var(--herbarium);}
+  .detail-label{font-family:'Fraunces',serif;font-variant:small-caps;letter-spacing:.06em;color:var(--brass);font-size:13px;margin-top:8px;}
+  .detail-title{font-family:'Fraunces',serif;font-weight:700;font-size:24px;margin:2px 0 6px;}
+  .detail-desc{font-size:14px;line-height:1.7;color:var(--ink-soft);margin:0 0 10px;}
+  .progress-box{margin:14px 0 0;padding:12px 14px;background:var(--paper);border:1px solid var(--hairline);border-radius:6px;}
+  .progress-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin-bottom:8px;}
+  .linkbtn{font:inherit;font-size:12px;font-style:italic;color:var(--ink-soft);background:none;border:none;border-bottom:1px solid var(--hairline);cursor:pointer;padding:0;}
+  .linkbtn:hover{color:var(--rust);}
+  .progress-msg{font-size:12px;font-style:italic;color:var(--ink-soft);margin:8px 0 0;}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--hairline);margin:22px 0 18px;}
+  .tab{font:inherit;font-size:13.5px;padding:8px 14px;border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;background:none;color:var(--ink-soft);cursor:pointer;margin-bottom:-1px;}
+  .tab[aria-selected="true"]{background:var(--paper-light);border-color:var(--hairline);border-bottom:1px solid var(--paper-light);color:var(--accent);font-weight:500;}
+  .panel[hidden]{display:none;}
+  .panel>p.intro{font-size:14px;line-height:1.7;color:var(--ink-soft);margin:0 0 14px;}
+  .chk-list{display:flex;flex-direction:column;gap:8px;}
+  .chk{position:relative;display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:var(--paper);border:1px solid var(--hairline);border-radius:6px;cursor:pointer;font-size:14.5px;line-height:1.6;}
+  .chk input{position:absolute;opacity:0;width:0;height:0;}
+  .chk .box{flex-shrink:0;width:20px;height:20px;margin-top:2px;border:1.5px solid var(--accent);border-radius:4px;background:var(--paper-light);position:relative;}
+  .chk input:checked+.box{background:var(--herbarium);border-color:var(--herbarium);}
+  .chk input:checked+.box::after{content:"";position:absolute;left:5.5px;top:1.5px;width:5px;height:10px;border:solid var(--paper-light);border-width:0 2px 2px 0;transform:rotate(45deg);}
+  .chk input:focus-visible+.box{outline:2px solid var(--brass);outline-offset:2px;}
+  .chk input:checked~.chk-text{color:var(--ink-faint);text-decoration:line-through;}
+  .chk-num{font-family:'Fraunces',serif;font-weight:600;color:var(--brass);min-width:14px;}
+  .rinci{margin:-2px 0 4px 44px;padding-left:18px;font-size:13px;line-height:1.6;color:var(--ink-soft);}
+  .sub-title{font-family:'Fraunces',serif;font-style:italic;font-size:13px;color:var(--herbarium);margin:10px 0 0;}
+  .toolbar{display:flex;justify-content:flex-end;margin-bottom:10px;}
+  .acc{border:1px solid var(--hairline);border-radius:6px;margin-bottom:10px;background:var(--paper-light);overflow:hidden;}
+  .acc-head{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;border:none;background:var(--paper);font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:var(--ink);cursor:pointer;text-align:left;}
+  .acc-no{width:24px;height:24px;flex-shrink:0;border-radius:50%;background:var(--accent);color:var(--paper-light);font-size:12px;display:flex;align-items:center;justify-content:center;}
+  .acc-badge{margin-left:auto;font-family:'Source Serif 4',serif;font-weight:400;font-size:12px;color:var(--ink-soft);}
+  .acc-badge.done{color:var(--herbarium);font-weight:500;}
+  .acc-chev{width:14px;height:14px;stroke:var(--ink-soft);fill:none;stroke-width:2;transition:transform .2s;flex-shrink:0;}
+  .acc-head[aria-expanded="true"] .acc-chev{transform:rotate(90deg);}
+  .acc-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;}
+  .acc-body[hidden]{display:none;}
+  .info-block{margin:0 0 22px;}
+  .info-block h4{font-family:'Fraunces',serif;font-weight:500;font-size:16px;color:var(--herbarium);margin:0 0 6px;}
+  .info-block p,.info-block li{font-size:14.5px;line-height:1.7;margin:0 0 6px;}
+  .info-block ul{margin:0;padding-left:20px;}
+  .ladder{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:10px 0 0;}
+  .ladder li{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;}
+  .ladder li span{padding:5px 12px;border-radius:99px;background:var(--accent);color:var(--paper-light);}
+  .ladder li:not(:last-child)::after{content:"\2192";color:var(--brass);}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--hairline);border-radius:4px;margin-top:8px;}
+  table.tb{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--paper);}
+  table.tb th,table.tb td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--hairline);}
+  table.tb th{background:var(--herbarium);color:var(--paper-light);font-family:'Fraunces',serif;font-weight:500;}
+  table.tb tr:last-child td{border-bottom:none;}
+  table.tb td:first-child{font-weight:600;color:var(--indigo);}
+  .save-note{font-size:11.5px;font-style:italic;color:var(--ink-faint);text-align:center;margin:18px 0 0;}
 </style>
 </head>
 <body>
@@ -147,18 +215,20 @@
       <a class="back-link" href="index.html">&larr; Kembali ke Index</a>
     </div>
 
-    <div class="hero">
+    <div class="hero" id="hero">
       <h2>Box Tugas</h2>
-      <p class="section-caption">kumpulkan tugas &amp; laporan</p>
+      <p class="section-caption">daftar tugas &amp; panduan pengerjaan</p>
     </div>
 
+    <div id="app" aria-live="polite"></div>
+    <template id="emptyTpl">
     <div class="locked-card">
       <div class="locked-inner">
         <div class="locked-icon-wrap">
           <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
         </div>
-        <h3>Bagian ini belum dapat diakses</h3>
-        <p>Odey masih menyiapkan Box Tugas untukmu. Halaman pengumpulan tugas &amp; laporan akan segera hadir — kembali lagi nanti, ya.</p>
+        <h3>Belum ada tugas</h3>
+        <p>Odey belum menaruh folder tugas di sini. Kembali lagi nanti, ya.</p>
         <a class="return-btn" href="index.html">
           <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
           Kembali ke Index
@@ -166,12 +236,346 @@
       </div>
     </div>
 
+    </template>
+
     <footer class="page-footer">
       <p class="tagline">Learning with Odey &mdash; media pembelajaran biologi kelas 10</p>
     </footer>
 
   </div>
 </div>
+
+<script>
+/* =====================================================================
+   BOX TUGAS — cara menambah folder tugas baru (untuk guru)
+   Salin satu blok { ... } di dalam daftar TUGAS di bawah, tempel setelahnya
+   (pisahkan dengan koma), lalu ganti isinya. Kolom penting:
+     id        : kode singkat tanpa spasi (huruf kecil/angka/strip), unik
+     label     : tulisan di tab folder, mis. 'Tugas 2'
+     status    : 'buka' (bisa dibuka siswa) atau 'terkunci' (belum dibuka)
+     tenggat   : mis. '12 Desember 2026' (kosongkan '' bila belum ada)
+     bagian    : daftar tab di dalam folder. Tipe yang tersedia:
+        'langkah'  -> daftar langkah yang bisa dicentang   (item: [teks, ...])
+        'struktur' -> kelompok lipat berisi butir centang  (kelompok: [...])
+        'info'     -> blok keterangan (teks, daftar, urutan, tabel, tautan)
+   Tulis *teks* dengan tanda bintang agar tampil miring (untuk nama ilmiah).
+   Catatan: centang siswa hanya tersimpan di perangkat mereka, tidak dikirim
+   ke mana pun. Bila urutan butir diubah, centang lama bisa bergeser.
+   ===================================================================== */
+var TUGAS = [
+  {
+    id: 'observasi-1',
+    label: 'Tugas 1',
+    judul: 'Observasi Hewan & Tumbuhan di Sekitar Kita',
+    deskripsi: 'Observasi lapangan berkelompok, lalu dilaporkan dalam bentuk PPT laporan ilmiah.',
+    status: 'buka',
+    tenggat: '',
+    chip: ['7 kelompok', 'Observasi lapangan', 'Laporan PPT'],
+    bagian: [
+      {
+        judul: 'Pengumuman', tipe: 'langkah',
+        pengantar: 'Ikuti langkah-langkah berikut secara berurutan. Centang setiap langkah yang sudah kamu selesaikan.',
+        item: [
+          'Bentuklah 7 kelompok baru. Anggota setiap kelompok harus berbeda dari kelompok sebelumnya.',
+          'Pilih satu lokasi observasi yang banyak dihuni hewan dan tumbuhan, misalnya taman, kebun, hutan kota, sawah, atau tepi sungai.',
+          'Setiap anggota kelompok mencari dan memotret 1 hewan dan 1 tumbuhan di lokasi tersebut.',
+          'Cari informasi tentang setiap objek: nama umum, nama ilmiah, ciri fisik (morfologi), dan urutan takson.',
+          'Susun hasil observasi menjadi PPT laporan ilmiah sesuai struktur pada tab "Struktur PPT".'
+        ]
+      },
+      {
+        judul: 'Struktur PPT', tipe: 'struktur',
+        pengantar: 'Laporan ilmiah terdiri dari empat bagian. Buka tiap bagian, lalu centang butir yang sudah ada di PPT kelompokmu.',
+        kelompok: [
+          { judul: 'Cover', item: ['Judul penelitian', 'Nama anggota kelompok', 'Foto anggota kelompok'] },
+          { judul: 'Pendahuluan', item: ['Latar belakang', 'Tujuan penelitian', 'Rumusan masalah', 'Metode penelitian'] },
+          { judul: 'Hasil dan Pembahasan', item: [
+            { teks: 'Dasar teori', rinci: ['Contoh: klasifikasi makhluk hidup, tingkatan takson, dan tata nama ilmiah'] },
+            { sub: 'Hasil observasi — setiap anggota mengamati 1 hewan dan 1 tumbuhan. Untuk setiap objek, cantumkan:' },
+            'Foto objek hasil observasi',
+            'Nama umum',
+            'Nama ilmiah',
+            'Ciri-ciri morfologi',
+            'Klasifikasi taksonomi dari kingdom hingga spesies',
+            { sub: 'Pembahasan' },
+            { teks: 'Tempat dan waktu penelitian', rinci: ['Gambaran lingkungan', 'Suhu dan cuaca', 'Jam observasi', 'Foto lokasi'] },
+            'Persamaan dan perbedaan klasifikasi hewan yang ditemukan',
+            'Persamaan dan perbedaan klasifikasi tumbuhan yang ditemukan',
+            'Hubungan kesamaan tingkatan takson dengan kekerabatan organisme',
+            'Penjelasan temuan berdasarkan teori klasifikasi makhluk hidup'
+          ] },
+          { judul: 'Kesimpulan dan Daftar Pustaka', item: [
+            { teks: 'Kesimpulan', rinci: ['Menjawab rumusan masalah berdasarkan hasil observasi dan pembahasan'] },
+            { teks: 'Daftar pustaka', rinci: ['Cantumkan semua sumber yang dipakai (buku, jurnal, atau situs tepercaya)'] }
+          ] }
+        ]
+      },
+      {
+        judul: 'Lembar Observasi', tipe: 'info',
+        blok: [
+          { judul: 'Data yang dicatat untuk setiap objek', daftar: [
+            'Foto objek hasil observasi',
+            'Nama umum',
+            'Nama ilmiah: dua kata, genus berawalan kapital, epitet spesifik huruf kecil, dan dicetak miring',
+            'Ciri-ciri morfologi: bentuk, ukuran, warna, serta bagian tubuh yang khas',
+            'Klasifikasi taksonomi dari kingdom sampai spesies'
+          ] },
+          { judul: 'Urutan takson yang ditulis', teks: 'Tulis dari tingkat yang paling luas hingga yang paling khusus. Hewan memakai istilah filum, tumbuhan memakai istilah divisi.',
+            urutan: ['Kingdom', 'Filum / Divisi', 'Kelas', 'Ordo', 'Famili', 'Genus', 'Spesies'] },
+          { judul: 'Contoh pengisian: kucing domestik',
+            tabel: { kepala: ['Tingkat takson', 'Nama takson'], baris: [
+              ['Kingdom', 'Animalia'], ['Filum', 'Chordata'], ['Kelas', 'Mammalia'], ['Ordo', 'Carnivora'],
+              ['Famili', 'Felidae'], ['Genus', '*Felis*'], ['Spesies', '*Felis catus*'] ] } },
+          { judul: 'Tips pengamatan', daftar: [
+            'Amati dengan hati-hati: jangan menyakiti hewan atau merusak tumbuhan, dan perhatikan keselamatanmu di lokasi.',
+            'Gunakan sumber tepercaya untuk nama ilmiah dan takson, lalu catat sumbernya untuk daftar pustaka.'
+          ] },
+          { tautan: { teks: 'Buka Ruang Baca untuk mengulang materi takson dan tata nama ilmiah', href: 'materi.html' } }
+        ]
+      }
+    ]
+  }
+];
+
+(function(){
+  var SK = 'odey-tugas-v1';
+  var app = document.getElementById('app');
+  var hero = document.getElementById('hero');
+  var state = loadState();
+
+  function loadState(){ try{ var s = JSON.parse(localStorage.getItem(SK)); return (s && typeof s === 'object') ? s : {}; }catch(e){ return {}; } }
+  function saveState(){ try{ localStorage.setItem(SK, JSON.stringify(state)); }catch(e){} }
+  function isDone(fid, k){ return !!(state[fid] && state[fid][k]); }
+  function setDone(fid, k, v){ if(!state[fid]) state[fid] = {}; if(v) state[fid][k] = 1; else delete state[fid][k]; saveState(); }
+
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+  function inline(parent, text){
+    String(text).split(/\*([^*]+)\*/).forEach(function(p, i){
+      if(!p) return;
+      if(i % 2) parent.appendChild(el('em', '', p)); else parent.appendChild(document.createTextNode(p));
+    });
+    return parent;
+  }
+  function isSub(it){ return typeof it === 'object' && it !== null && it.sub; }
+
+  function keysOf(f){
+    var out = [];
+    (f.bagian || []).forEach(function(b, bi){
+      var n = 0;
+      if(b.tipe === 'langkah') (b.item || []).forEach(function(){ out.push(bi + '|' + (n++)); });
+      if(b.tipe === 'struktur') (b.kelompok || []).forEach(function(g){ (g.item || []).forEach(function(it){ if(!isSub(it)) out.push(bi + '|' + (n++)); }); });
+    });
+    return out;
+  }
+  function stat(f){
+    var ks = keysOf(f), d = 0;
+    ks.forEach(function(k){ if(isDone(f.id, k)) d++; });
+    return {total: ks.length, done: d};
+  }
+
+  // ---------- Daftar folder ----------
+  function showList(){
+    hero.hidden = false;
+    app.innerHTML = '';
+    if(!TUGAS.length){
+      app.appendChild(document.getElementById('emptyTpl').content.cloneNode(true));
+      return;
+    }
+    TUGAS.forEach(function(f){
+      var locked = f.status === 'terkunci';
+      var card = locked ? el('div', 'folder-card locked') : el('a', 'folder-card');
+      card.setAttribute('data-label', f.label || 'Tugas');
+      if(!locked) card.href = '#t-' + encodeURIComponent(f.id);
+      card.appendChild(el('h3', '', f.judul));
+      card.appendChild(el('p', '', locked ? (f.catatan || 'Folder ini belum dibuka. Kembali lagi nanti, ya.') : (f.deskripsi || '')));
+      if(f.chip && f.chip.length && !locked){
+        var chips = el('div', 'chips');
+        f.chip.forEach(function(c){ chips.appendChild(el('span', 'chip', c)); });
+        card.appendChild(chips);
+      }
+      if(!locked){
+        if(f.tenggat) card.appendChild(el('p', '', 'Tenggat: ' + f.tenggat));
+        var s = stat(f);
+        if(s.total){
+          var mp = el('div', 'mini-prog');
+          var tr = el('div', 'progress-track'), fl = el('div', 'progress-fill');
+          fl.style.width = Math.round(s.done / s.total * 100) + '%';
+          tr.appendChild(fl);
+          mp.appendChild(tr); mp.appendChild(el('span', '', s.done + '/' + s.total + ' butir'));
+          card.appendChild(mp);
+        }
+      }
+      app.appendChild(card);
+    });
+  }
+
+  // ---------- Detail folder ----------
+  function showDetail(f){
+    hero.hidden = true;
+    app.innerHTML = '';
+    var updaters = [];
+
+    var back = el('a', 'back-btn', '\u2190 Semua tugas'); back.href = '#semua';
+    app.appendChild(back);
+    app.appendChild(el('div', 'detail-label', f.label || 'Tugas'));
+    app.appendChild(el('h3', 'detail-title', f.judul));
+    if(f.deskripsi) app.appendChild(el('p', 'detail-desc', f.deskripsi));
+    var chips = el('div', 'chips');
+    (f.chip || []).forEach(function(c){ chips.appendChild(el('span', 'chip', c)); });
+    if(f.tenggat) chips.appendChild(el('span', 'chip', 'Tenggat: ' + f.tenggat));
+    if(chips.childNodes.length) app.appendChild(chips);
+
+    var s0 = stat(f), box = null, fill, lab, msg;
+    if(s0.total){
+      box = el('div', 'progress-box');
+      var top = el('div', 'progress-top');
+      lab = el('span', '');
+      var reset = el('button', 'linkbtn', 'Hapus semua centang'); reset.type = 'button';
+      top.appendChild(lab); top.appendChild(reset);
+      var tr = el('div', 'progress-track'); fill = el('div', 'progress-fill'); tr.appendChild(fill);
+      msg = el('p', 'progress-msg');
+      box.appendChild(top); box.appendChild(tr); box.appendChild(msg);
+      app.appendChild(box);
+      reset.addEventListener('click', function(){
+        if(!window.confirm('Hapus semua centang pada tugas ini?')) return;
+        delete state[f.id]; saveState();
+        app.querySelectorAll('.chk input').forEach(function(i){ i.checked = false; });
+        refresh();
+      });
+    }
+    function refresh(){
+      if(box){
+        var s = stat(f), pct = Math.round(s.done / s.total * 100);
+        fill.style.width = pct + '%';
+        lab.textContent = s.done + ' dari ' + s.total + ' butir selesai (' + pct + '%)';
+        msg.textContent = s.done === s.total
+          ? 'Semua butir sudah tercentang. Periksa sekali lagi, lalu kumpulkan sesuai arahan gurumu.'
+          : 'Centang hanya penanda untukmu sendiri dan tersimpan di perangkat ini.';
+      }
+      updaters.forEach(function(u){ u(); });
+    }
+
+    function chkItem(parent, bi, n, text, num){
+      var key = bi + '|' + n;
+      var label = el('label', 'chk');
+      var input = document.createElement('input'); input.type = 'checkbox'; input.checked = isDone(f.id, key);
+      input.addEventListener('change', function(){ setDone(f.id, key, input.checked); refresh(); });
+      label.appendChild(input); label.appendChild(el('span', 'box'));
+      if(num) label.appendChild(el('span', 'chk-num', String(num)));
+      label.appendChild(inline(el('span', 'chk-text'), text));
+      parent.appendChild(label);
+      return key;
+    }
+    function rinciList(parent, arr){
+      var ul = el('ul', 'rinci');
+      arr.forEach(function(r){ ul.appendChild(inline(el('li', ''), r)); });
+      parent.appendChild(ul);
+    }
+
+    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
+    var panels = [], tabBtns = [];
+    function activate(i){
+      tabBtns.forEach(function(b, j){ b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+      panels.forEach(function(p, j){ p.hidden = j !== i; });
+    }
+
+    (f.bagian || []).forEach(function(b, bi){
+      var btn = el('button', 'tab', b.judul); btn.type = 'button'; btn.setAttribute('role', 'tab');
+      btn.addEventListener('click', function(){ activate(bi); });
+      tabs.appendChild(btn); tabBtns.push(btn);
+      var panel = el('div', 'panel'); panel.setAttribute('role', 'tabpanel');
+      if(b.pengantar) panel.appendChild(el('p', 'intro', b.pengantar));
+
+      if(b.tipe === 'langkah'){
+        var list = el('div', 'chk-list');
+        (b.item || []).forEach(function(t, n){ chkItem(list, bi, n, t, n + 1); });
+        panel.appendChild(list);
+      }
+
+      if(b.tipe === 'struktur'){
+        var n = 0, accs = [];
+        var tb = el('div', 'toolbar');
+        var all = el('button', 'linkbtn', 'Buka / tutup semua'); all.type = 'button';
+        tb.appendChild(all); panel.appendChild(tb);
+        (b.kelompok || []).forEach(function(g, gi){
+          var acc = el('div', 'acc');
+          var head = el('button', 'acc-head'); head.type = 'button';
+          head.appendChild(el('span', 'acc-no', String(gi + 1)));
+          head.appendChild(el('span', '', g.judul));
+          var badge = el('span', 'acc-badge'); head.appendChild(badge);
+          head.insertAdjacentHTML('beforeend', '<svg class="acc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>');
+          var body = el('div', 'acc-body');
+          var open = gi === 0;
+          head.setAttribute('aria-expanded', open ? 'true' : 'false'); body.hidden = !open;
+          head.addEventListener('click', function(){
+            var o = head.getAttribute('aria-expanded') === 'true';
+            head.setAttribute('aria-expanded', o ? 'false' : 'true'); body.hidden = o;
+          });
+          var keys = [];
+          (g.item || []).forEach(function(it){
+            if(isSub(it)){ body.appendChild(el('div', 'sub-title', it.sub)); return; }
+            var txt = typeof it === 'object' ? it.teks : it;
+            keys.push(chkItem(body, bi, n++, txt));
+            if(typeof it === 'object' && it.rinci) rinciList(body, it.rinci);
+          });
+          updaters.push(function(){
+            var d = 0; keys.forEach(function(k){ if(isDone(f.id, k)) d++; });
+            var full = keys.length > 0 && d === keys.length;
+            badge.textContent = (full ? '\u2713 ' : '') + d + '/' + keys.length;
+            badge.classList.toggle('done', full);
+          });
+          acc.appendChild(head); acc.appendChild(body); panel.appendChild(acc);
+          accs.push([head, body]);
+        });
+        all.addEventListener('click', function(){
+          var anyClosed = accs.some(function(a){ return a[0].getAttribute('aria-expanded') !== 'true'; });
+          accs.forEach(function(a){ a[0].setAttribute('aria-expanded', anyClosed ? 'true' : 'false'); a[1].hidden = !anyClosed; });
+        });
+      }
+
+      if(b.tipe === 'info'){
+        (b.blok || []).forEach(function(k){
+          var blk = el('div', 'info-block');
+          if(k.judul) blk.appendChild(el('h4', '', k.judul));
+          if(k.teks) blk.appendChild(inline(el('p', ''), k.teks));
+          if(k.daftar){ var ul = el('ul', ''); k.daftar.forEach(function(t){ ul.appendChild(inline(el('li', ''), t)); }); blk.appendChild(ul); }
+          if(k.urutan){ var ol = el('ol', 'ladder'); k.urutan.forEach(function(t){ var li = el('li', ''); li.appendChild(el('span', '', t)); ol.appendChild(li); }); blk.appendChild(ol); }
+          if(k.tabel){
+            var wrap = el('div', 'tbl-wrap'), t = el('table', 'tb'), tr0 = el('tr', '');
+            k.tabel.kepala.forEach(function(h){ tr0.appendChild(el('th', '', h)); });
+            t.appendChild(tr0);
+            k.tabel.baris.forEach(function(r){ var tr = el('tr', ''); r.forEach(function(c){ tr.appendChild(inline(el('td', ''), c)); }); t.appendChild(tr); });
+            wrap.appendChild(t); blk.appendChild(wrap);
+          }
+          if(k.tautan){ var a = el('a', 'return-btn', k.tautan.teks); a.href = k.tautan.href; blk.appendChild(a); }
+          panel.appendChild(blk);
+        });
+      }
+      panels.push(panel);
+    });
+
+    if(panels.length){
+      app.appendChild(tabs);
+      panels.forEach(function(p){ app.appendChild(p); });
+      activate(0);
+    }
+    if(s0.total) app.appendChild(el('p', 'save-note', 'Box Tugas hanya berisi daftar tugas dan panduan. Tidak ada berkas yang diunggah di sini.'));
+    refresh();
+  }
+
+  function route(){
+    var m = location.hash.replace(/^#/, '').match(/^t-(.+)$/), f = null;
+    if(m){
+      var id; try{ id = decodeURIComponent(m[1]); }catch(e){ id = m[1]; }
+      TUGAS.forEach(function(x){ if(x.id === id) f = x; });
+    }
+    if(f && f.status !== 'terkunci') showDetail(f); else showList();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
 
 </body>
 </html>
